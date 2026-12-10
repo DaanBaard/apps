@@ -9,46 +9,50 @@
 </head>
 <body>
 <div class="phone">
+  <div class="lang" role="radiogroup" aria-label="Taal / Language">
+    <button type="button" role="radio" data-lang="nl" aria-label="Nederlands">NL</button>
+    <button type="button" role="radio" data-lang="en" aria-label="English">EN</button>
+  </div>
 
   <!-- Invoer -->
   <section id="scr-input" class="screen">
     <div class="head">
-      <span class="eyebrow">Nieuwe vergadering</span>
-      <h1>Wat kost dit overleg?</h1>
+      <span class="eyebrow" data-i18n="newMeeting">Nieuwe vergadering</span>
+      <h1 data-i18n="title">Wat kost dit overleg?</h1>
     </div>
 
-    <div class="tabs" role="tablist" aria-label="Manier van invullen">
-      <button role="tab" id="tab-avg" aria-selected="true">Gemiddeld tarief</button>
-      <button role="tab" id="tab-pp" aria-selected="false">Per deelnemer</button>
+    <div class="tabs" role="tablist" data-i18n-aria="modeLabel" aria-label="Manier van invullen">
+      <button role="tab" id="tab-avg" aria-selected="true" data-i18n="tabAvg">Gemiddeld tarief</button>
+      <button role="tab" id="tab-pp" aria-selected="false" data-i18n="tabPp">Per deelnemer</button>
     </div>
 
-    <div class="pills" role="radiogroup" aria-label="Valuta" id="currencies"></div>
+    <div class="pills" role="radiogroup" data-i18n-aria="currency" aria-label="Valuta" id="currencies"></div>
 
     <div id="mode-avg" class="stack">
       <section class="card">
-        <label for="rate" class="lbl">Gemiddeld uurtarief per persoon</label>
+        <label for="rate" class="lbl" data-i18n="avgRate">Gemiddeld uurtarief per persoon</label>
         <div class="bigfield">
           <span class="sym" data-sym></span>
           <input id="rate" type="number" inputmode="decimal" min="0" step="1">
         </div>
       </section>
       <section class="card">
-        <label for="people" class="lbl">Aantal aanwezigen</label>
+        <label for="people" class="lbl" data-i18n="attendees">Aantal aanwezigen</label>
         <div class="stepper">
-          <button type="button" class="round" id="minus" aria-label="Eén minder">−</button>
+          <button type="button" class="round" id="minus" data-i18n-aria="less" aria-label="Eén minder">−</button>
           <input id="people" type="number" inputmode="numeric" min="1" step="1">
-          <button type="button" class="round" id="plus" aria-label="Eén meer">+</button>
+          <button type="button" class="round" id="plus" data-i18n-aria="more" aria-label="Eén meer">+</button>
         </div>
       </section>
     </div>
 
     <div id="mode-pp" class="stack" hidden>
       <section class="card list">
-        <div class="list-head"><span class="grow">Naam (optioneel)</span><span class="w-rate"><span data-sym></span> per uur</span><span class="w-x"></span></div>
+        <div class="list-head"><span class="grow" data-i18n="nameOpt">Naam (optioneel)</span><span class="w-rate"><span data-sym></span> <span data-i18n="perHour">per uur</span></span><span class="w-x"></span></div>
         <div id="pp-rows"></div>
         <button type="button" class="add" id="add-person">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          Deelnemer toevoegen
+          <span data-i18n="addPerson">Deelnemer toevoegen</span>
         </button>
       </section>
     </div>
@@ -60,7 +64,7 @@
         <div class="sum-main" id="sum-main"></div>
         <div class="sum-sub" id="sum-sub"></div>
       </div>
-      <button type="button" class="play" id="start" aria-label="Start de teller">
+      <button type="button" class="play" id="start" data-i18n-aria="start" aria-label="Start de teller">
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M8 4.5v15l12-7.5z"/></svg>
       </button>
     </div>
@@ -70,7 +74,7 @@
   <!-- Lopende teller -->
   <section id="scr-run" class="screen" hidden>
     <div class="row-between">
-      <h1 class="h-sm">Vergadering loopt</h1>
+      <h1 class="h-sm" data-i18n="running">Vergadering loopt</h1>
       <span class="badge"><span class="dot"></span><span id="run-time">00:00</span></span>
     </div>
     <div class="center grow">
@@ -80,22 +84,22 @@
           <circle cx="150" cy="150" r="136" class="prog" id="ring-prog"/>
         </svg>
         <div class="ring-in">
-          <span class="muted">Kosten tot nu toe</span>
+          <span class="muted" data-i18n="costSoFar">Kosten tot nu toe</span>
           <span class="amount" id="run-amount" aria-live="off"></span>
           <span class="accent-sm" id="run-permin"></span>
         </div>
       </div>
       <div class="grid2">
-        <div class="mini"><span class="muted-xs">Aanwezigen</span><span class="mini-v" id="run-people"></span></div>
-        <div class="mini"><span class="muted-xs">Gem. uurtarief</span><span class="mini-v" id="run-rate"></span></div>
+        <div class="mini"><span class="muted-xs" data-i18n="attendeesShort">Aanwezigen</span><span class="mini-v" id="run-people"></span></div>
+        <div class="mini"><span class="muted-xs" data-i18n="avgRateShort">Gem. uurtarief</span><span class="mini-v" id="run-rate"></span></div>
       </div>
       <div class="chips" id="run-names"></div>
     </div>
     <div class="center-x">
       <div class="stopbar">
-        <span class="stop-lbl">Klaar?</span>
+        <span class="stop-lbl" data-i18n="done">Klaar?</span>
         <button type="button" class="stop" id="stop">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Stop
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span data-i18n="stop">Stop</span>
         </button>
       </div>
     </div>
@@ -103,18 +107,18 @@
 
   <!-- Eindscherm -->
   <section id="scr-end" class="screen" hidden>
-    <h1 class="h-sm">Vergadering afgelopen</h1>
+    <h1 class="h-sm" data-i18n="ended">Vergadering afgelopen</h1>
     <div class="grow center-y">
       <section class="card result" id="result">
-        <span class="muted">Totale kosten</span>
+        <span class="muted" data-i18n="totalCost">Totale kosten</span>
         <span class="total" id="end-total"></span>
         <div class="grid3">
-          <div class="stat"><span class="stat-v" id="end-people"></span><span class="muted-xs">aanwezigen</span></div>
+          <div class="stat"><span class="stat-v" id="end-people"></span><span class="muted-xs" data-i18n="attendeesLower">aanwezigen</span></div>
           <div class="stat"><span class="stat-v" id="end-dur"></span><span class="muted-xs" id="end-dur-lbl">minuten</span></div>
-          <div class="stat"><span class="stat-v" id="end-rate"></span><span class="muted-xs">gem. per uur</span></div>
+          <div class="stat"><span class="stat-v" id="end-rate"></span><span class="muted-xs" data-i18n="avgPerHour">gem. per uur</span></div>
         </div>
         <div class="breakdown" id="end-breakdown" hidden>
-          <span class="muted-xs bd-head">Per deelnemer</span>
+          <span class="muted-xs bd-head" data-i18n="perPerson">Per deelnemer</span>
           <div id="end-rows"></div>
         </div>
         <span class="muted-xs" id="end-date"></span>
@@ -123,9 +127,9 @@
     <div class="stack-sm">
       <button type="button" class="btn primary" id="share">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-        Deel afbeelding
+        <span data-i18n="share">Deel afbeelding</span>
       </button>
-      <button type="button" class="btn ghost" id="again">Opnieuw beginnen</button>
+      <button type="button" class="btn ghost" id="again" data-i18n="again">Opnieuw beginnen</button>
     </div>
   </section>
 

@@ -7,12 +7,46 @@
     { code: 'GBP', label: '£' },
     { code: 'CHF', label: 'CHF' }
   ];
+
+  const I18N = {
+    nl: {
+      locale: 'nl-NL', htmlTitle: 'Vergaderkostenteller',
+      newMeeting: 'Nieuwe vergadering', title: 'Wat kost dit overleg?', modeLabel: 'Manier van invullen',
+      tabAvg: 'Gemiddeld tarief', tabPp: 'Per deelnemer', currency: 'Valuta',
+      avgRate: 'Gemiddeld uurtarief per persoon', attendees: 'Aantal aanwezigen', less: 'Eén minder', more: 'Eén meer',
+      nameOpt: 'Naam (optioneel)', perHour: 'per uur', addPerson: 'Deelnemer toevoegen', start: 'Start de teller',
+      running: 'Vergadering loopt', costSoFar: 'Kosten tot nu toe', attendeesShort: 'Aanwezigen', avgRateShort: 'Gem. uurtarief',
+      done: 'Klaar?', stop: 'Stop', ended: 'Vergadering afgelopen', totalCost: 'Totale kosten', attendeesLower: 'aanwezigen',
+      avgPerHour: 'gem. per uur', perPerson: 'Per deelnemer', share: 'Deel afbeelding', again: 'Opnieuw beginnen',
+      person: (n) => 'Deelnemer ' + n, nameOf: (n) => 'Naam deelnemer ' + n, rateOf: (n) => 'Uurtarief deelnemer ' + n,
+      remove: (n) => 'Deelnemer ' + n + ' verwijderen',
+      people: (n) => n + (n === 1 ? ' deelnemer' : ' deelnemers'),
+      perMinute: 'per minuut', err: 'Vul een uurtarief en minstens één deelnemer in.',
+      hours: 'uur', minutes: 'minuten', cost: 'Deze vergadering kostte', moreN: (n) => '+ ' + n + ' meer'
+    },
+    en: {
+      locale: 'en-GB', htmlTitle: 'Meeting Cost Counter',
+      newMeeting: 'New meeting', title: 'What does this meeting cost?', modeLabel: 'How to enter rates',
+      tabAvg: 'Average rate', tabPp: 'Per attendee', currency: 'Currency',
+      avgRate: 'Average hourly rate per person', attendees: 'Number of attendees', less: 'One less', more: 'One more',
+      nameOpt: 'Name (optional)', perHour: 'per hour', addPerson: 'Add attendee', start: 'Start the counter',
+      running: 'Meeting in progress', costSoFar: 'Cost so far', attendeesShort: 'Attendees', avgRateShort: 'Avg. hourly rate',
+      done: 'Done?', stop: 'Stop', ended: 'Meeting ended', totalCost: 'Total cost', attendeesLower: 'attendees',
+      avgPerHour: 'avg. per hour', perPerson: 'Per attendee', share: 'Share image', again: 'Start over',
+      person: (n) => 'Attendee ' + n, nameOf: (n) => 'Name of attendee ' + n, rateOf: (n) => 'Hourly rate of attendee ' + n,
+      remove: (n) => 'Remove attendee ' + n,
+      people: (n) => n + (n === 1 ? ' attendee' : ' attendees'),
+      perMinute: 'per minute', err: 'Enter an hourly rate and at least one attendee.',
+      hours: 'hours', minutes: 'minutes', cost: 'This meeting cost', moreN: (n) => '+ ' + n + ' more'
+    }
+  };
   const STORE = 'vergaderkosten.v1';
   const RING = 854.5;
 
   const $ = (id) => document.getElementById(id);
 
   const defaults = {
+    lang: null,
     mode: 'avg',
     currency: 'EUR',
     rate: 65,
@@ -22,6 +56,14 @@
   };
 
   let state = load();
+  const urlLang = new URLSearchParams(location.search).get('lang');
+  if (urlLang === 'nl' || urlLang === 'en') state.lang = urlLang;
+  if (state.lang !== 'nl' && state.lang !== 'en') {
+    state.lang = (navigator.languages || [navigator.language || '']).some((l) => /^nl\b/i.test(l)) ? 'nl' : 'en';
+  }
+  const T = () => I18N[state.lang];
+  const L = () => T().locale;
+  const personName = (p, i) => ((p.name || '').trim() || T().person(i + 1));
   let raf = 0;
   let wakeLock = null;
 
@@ -41,10 +83,10 @@
     return Number.isFinite(n) && n >= 0 ? n : 0;
   };
   const sym = () => CURRENCIES.find((c) => c.code === state.currency).label;
-  const money = (v, cur) => new Intl.NumberFormat('nl-NL', {
+  const money = (v, cur) => new Intl.NumberFormat(L(), {
     style: 'currency', currency: cur || state.currency, minimumFractionDigits: 2, maximumFractionDigits: 2
   }).format(v);
-  const moneyShort = (v, cur) => new Intl.NumberFormat('nl-NL', {
+  const moneyShort = (v, cur) => new Intl.NumberFormat(L(), {
     style: 'currency', currency: cur || state.currency, minimumFractionDigits: 0, maximumFractionDigits: 2
   }).format(v);
   const pad = (n) => String(n).padStart(2, '0');
@@ -57,7 +99,7 @@
   // ---------- berekening ----------
   function totals() {
     if (state.mode === 'pp') {
-      const list = state.persons.map((p, i) => ({ name: (p.name || '').trim() || 'Deelnemer ' + (i + 1), rate: num(p.rate) }));
+      const list = state.persons.map((p) => ({ name: (p.name || '').trim(), rate: num(p.rate) }));
       const perHour = list.reduce((a, p) => a + p.rate, 0);
       return { count: list.length, perHour, avgRate: list.length ? perHour / list.length : 0, persons: list, named: state.persons.some((p) => (p.name || '').trim()) };
     }
@@ -91,9 +133,9 @@
       row.className = 'pp-row';
       const name = document.createElement('input');
       name.className = 'pp-name';
-      name.placeholder = 'Deelnemer ' + (i + 1);
+      name.placeholder = T().person(i + 1);
       name.value = p.name || '';
-      name.setAttribute('aria-label', 'Naam deelnemer ' + (i + 1));
+      name.setAttribute('aria-label', T().nameOf(i + 1));
       name.maxLength = 40;
       name.addEventListener('input', () => { p.name = name.value; save(); });
       const rate = document.createElement('input');
@@ -102,12 +144,12 @@
       rate.inputMode = 'decimal';
       rate.min = '0';
       rate.value = p.rate;
-      rate.setAttribute('aria-label', 'Uurtarief deelnemer ' + (i + 1));
+      rate.setAttribute('aria-label', T().rateOf(i + 1));
       rate.addEventListener('input', () => { p.rate = rate.value; save(); renderSummary(); });
       const x = document.createElement('button');
       x.type = 'button';
       x.className = 'pp-x';
-      x.setAttribute('aria-label', 'Deelnemer ' + (i + 1) + ' verwijderen');
+      x.setAttribute('aria-label', T().remove(i + 1));
       x.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
       x.disabled = state.persons.length <= 1;
       x.addEventListener('click', () => { state.persons.splice(i, 1); save(); renderPersons(); renderSummary(); });
@@ -118,8 +160,8 @@
 
   function renderSummary() {
     const t = totals();
-    $('sum-main').textContent = t.count + (t.count === 1 ? ' deelnemer' : ' deelnemers') + ' · ' + moneyShort(t.perHour) + ' per uur';
-    $('sum-sub').textContent = money(t.perHour / 60) + ' per minuut';
+    $('sum-main').textContent = T().people(t.count) + ' · ' + moneyShort(t.perHour) + ' ' + T().perHour;
+    $('sum-sub').textContent = money(t.perHour / 60) + ' ' + T().perMinute;
     $('err').textContent = '';
   }
 
@@ -168,7 +210,7 @@
   $('start').addEventListener('click', () => {
     const t = totals();
     if (!t.count || !t.perHour) {
-      $('err').textContent = 'Vul een uurtarief en minstens één deelnemer in.';
+      $('err').textContent = T().err;
       return;
     }
     state.run = {
@@ -185,11 +227,11 @@
     show('scr-run');
     $('run-people').textContent = r.count;
     $('run-rate').textContent = moneyShort(r.avgRate, r.currency);
-    $('run-permin').textContent = '+ ' + money(r.perHour / 60, r.currency) + ' per minuut';
+    $('run-permin').textContent = '+ ' + money(r.perHour / 60, r.currency) + ' ' + T().perMinute;
     const chips = $('run-names');
     chips.textContent = '';
     if (r.persons && r.named) {
-      r.persons.forEach((p) => { const s = document.createElement('span'); s.textContent = p.name; chips.appendChild(s); });
+      r.persons.forEach((p, i) => { const s = document.createElement('span'); s.textContent = personName(p, i); chips.appendChild(s); });
     }
     requestWakeLock();
     cancelAnimationFrame(raf);
@@ -224,9 +266,9 @@
     const r = state.run;
     const sec = Math.max(0, (r.end - r.start) / 1000);
     const total = sec * r.perHour / 3600;
-    const rows = r.persons ? r.persons.map((p) => ({ name: p.name, cost: sec * p.rate / 3600 })) : null;
+    const rows = r.persons ? r.persons.map((p, i) => ({ name: personName(p, i), cost: sec * p.rate / 3600 })) : null;
     const d = new Date(r.start);
-    const date = d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + hm(r.start) + '–' + hm(r.end);
+    const date = d.toLocaleDateString(L(), { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + hm(r.start) + '–' + hm(r.end);
     return { r, sec, total, rows, date };
   }
 
@@ -236,7 +278,7 @@
     $('end-total').textContent = money(x.total, x.r.currency);
     $('end-people').textContent = x.r.count;
     $('end-dur').textContent = clock(x.sec);
-    $('end-dur-lbl').textContent = x.sec >= 3600 ? 'uur' : 'minuten';
+    $('end-dur-lbl').textContent = x.sec >= 3600 ? T().hours : T().minutes;
     $('end-rate').textContent = moneyShort(x.r.avgRate, x.r.currency);
     $('end-date').textContent = x.date;
     const bd = $('end-breakdown');
@@ -281,15 +323,15 @@
 
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#616161'; g.font = font(400, 40);
-    g.fillText('Deze vergadering kostte', W / 2, 210);
+    g.fillText(T().cost, W / 2, 210);
     g.fillStyle = '#5B5FC7'; g.font = font(700, 150);
     let amount = money(x.total, x.r.currency);
     g.fillText(amount, W / 2, 380, W - 220);
 
     const stats = [
-      [String(x.r.count), 'aanwezigen'],
-      [clock(x.sec), x.sec >= 3600 ? 'uur' : 'minuten'],
-      [moneyShort(x.r.avgRate, x.r.currency), 'gem. per uur']
+      [String(x.r.count), T().attendeesLower],
+      [clock(x.sec), x.sec >= 3600 ? T().hours : T().minutes],
+      [moneyShort(x.r.avgRate, x.r.currency), T().avgPerHour]
     ];
     const sw = (W - 120 - 120 - 2 * 24) / 3;
     stats.forEach((s, i) => {
@@ -304,7 +346,7 @@
     let y = 700;
     if (showRows) {
       g.textAlign = 'left'; g.fillStyle = '#616161'; g.font = font(400, 32);
-      g.fillText('Per deelnemer', 120, y);
+      g.fillText(T().perPerson, 120, y);
       g.fillStyle = '#EDEDED'; g.fillRect(120, y + 20, W - 240, 2);
       y += 76;
       rowsShown.forEach((row) => {
@@ -316,14 +358,14 @@
       });
       if (x.rows.length > 12) {
         g.textAlign = 'left'; g.fillStyle = '#616161'; g.font = font(400, 32);
-        g.fillText('+ ' + (x.rows.length - 12) + ' meer', 120, y); y += 50;
+        g.fillText(T().moreN(x.rows.length - 12), 120, y); y += 50;
       }
       y += 30;
     }
     g.textAlign = 'center'; g.fillStyle = '#616161'; g.font = font(400, 32);
     g.fillText(x.date, W / 2, H - 220);
     g.fillStyle = '#5B5FC7'; g.font = font(600, 34);
-    g.fillText('Vergaderkostenteller', W / 2, H - 150);
+    g.fillText(T().htmlTitle, W / 2, H - 150);
     return c;
   }
 
@@ -334,7 +376,7 @@
       const file = new File([blob], 'vergaderkosten.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: 'Vergaderkosten', text: 'Deze vergadering kostte ' + money(result().total, state.run.currency) });
+          await navigator.share({ files: [file], title: T().htmlTitle, text: T().cost + ' ' + money(result().total, state.run.currency) });
           return;
         } catch (e) {
           if (e && e.name === 'AbortError') return;
@@ -350,6 +392,26 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }, 'image/png');
   });
+
+  // ---------- taal ----------
+  function applyLang() {
+    const tr = T();
+    document.documentElement.lang = state.lang;
+    document.title = tr.htmlTitle;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', tr[el.dataset.i18nAria]); });
+    document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === state.lang)));
+  }
+  function rerender() {
+    applyLang();
+    if (!$('scr-input').hidden) renderInput();
+    else if (!$('scr-run').hidden) startRun();
+    else if (!$('scr-end').hidden) renderEnd();
+  }
+  document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+    state.lang = b.dataset.lang; save(); rerender();
+  }));
+  applyLang();
 
   // ---------- start ----------
   if (state.run && !state.run.end) startRun();
