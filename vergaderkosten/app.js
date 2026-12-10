@@ -22,7 +22,7 @@
       remove: (n) => 'Deelnemer ' + n + ' verwijderen',
       people: (n) => n + (n === 1 ? ' deelnemer' : ' deelnemers'),
       perMinute: 'per minuut', err: 'Vul een uurtarief en minstens één deelnemer in.',
-      hours: 'uur', minutes: 'minuten', cost: 'Deze vergadering kostte', moreN: (n) => '+ ' + n + ' meer'
+      donate: 'Steun mij', hours: 'uur', minutes: 'minuten', cost: 'Deze vergadering kostte', moreN: (n) => '+ ' + n + ' meer'
     },
     en: {
       locale: 'en-GB', htmlTitle: 'Meeting Cost Counter',
@@ -37,7 +37,7 @@
       remove: (n) => 'Remove attendee ' + n,
       people: (n) => n + (n === 1 ? ' attendee' : ' attendees'),
       perMinute: 'per minute', err: 'Enter an hourly rate and at least one attendee.',
-      hours: 'hours', minutes: 'minutes', cost: 'This meeting cost', moreN: (n) => '+ ' + n + ' more'
+      donate: 'Support me', hours: 'hours', minutes: 'minutes', cost: 'This meeting cost', moreN: (n) => '+ ' + n + ' more'
     }
   };
   const STORE = 'vergaderkosten.v1';
