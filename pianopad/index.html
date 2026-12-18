@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pianopad</title>
+<meta name="claude:search" content="Een kindvriendelijke webapp om keyboard of piano te leren spelen, met een pad van veertien lessen die steeds iets moeilijker worden. Het kind speelt op een groot, kleurig toetsenbord met aanraken, het computertoetsenbord of een echt USB-keyboard. Eerst lichten de toetsen op, daarna zoekt het kind de noten zelf, en tot slot speelt het op de maat met vallende blokjes, zoals bij Synthesia of Guitar Hero. Liedjes zijn onder meer Kortjakje, Vader Jacob, Ode aan de vreugde en Jingle Bells.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2f4be0,#141a4d);--bg2:light-dark(#2640c9,#10153f);--ink:#fff;--card:light-dark(#fff,#232b6e);--cink:light-dark(#1b1f3b,#fff);--sun:#ffcf33;--coral:#ff6b5a;--mint:#5fdc78}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",ui-rounded,"Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,3vw);background:var(--bg2)}
+header h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:800;margin-right:auto;display:flex;align-items:center;gap:10px}
+header h1 svg{width:1.1em;height:1.1em}
+#tot{font-weight:800;font-size:20px;background:rgba(255,255,255,.14);padding:4px 14px;border-radius:99px;white-space:nowrap}
+#tot b{color:var(--sun)}
+#midi{background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:99px;padding:6px 16px;min-height:44px;font-weight:700;font-size:16px}
+#midi.on{border-color:var(--mint);color:var(--mint)}
+</style>
+<header>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#fff"/><rect x="7" y="4" width="2.6" height="9" fill="#1b1f3b"/><rect x="14.4" y="4" width="2.6" height="9" fill="#1b1f3b"/><path d="M8.3 13v7M12 4v16M15.7 13v7" stroke="#1b1f3b" stroke-width=".8"/></svg>Pianopad</h1>
+  <span id="tot">★ <b>0</b> / 42</span>
+  <button id="midi" type="button">Echt keyboard koppelen</button>
+</header>
+
+<style>
+main{overflow:auto;padding:16px max(16px,3vw) 20px;display:flex;flex-direction:column;gap:14px}
+main.fix{overflow:hidden;padding-bottom:0}
+.grp h2{margin:8px 0 2px;font-size:clamp(22px,3.4vw,28px);line-height:1.1}
+.grp p{margin:0 0 10px;opacity:.85;max-width:60ch}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.les{background:var(--card);color:var(--cink);border:0;border-radius:22px;padding:12px 14px 10px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;min-height:96px;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .12s}
+.les:hover:not(:disabled){transform:translateY(-3px)}
+.les b{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#1b1f3b;background:var(--gc)}
+.les span{font-weight:700;line-height:1.15;font-size:16px}
+.les i{font-style:normal;color:#f0a800;letter-spacing:2px;font-size:18px}
+.les:disabled{opacity:.45;cursor:default}
+.les:disabled i{color:inherit;font-size:14px;letter-spacing:0}
+.les.next{outline:4px solid var(--sun)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px;opacity:.9}
+.foot p{margin:0;flex:1 1 280px}
+.btn{border:0;border-radius:99px;padding:10px 24px;min-height:48px;font-weight:800;font-size:19px;background:var(--sun);color:#1b1f3b;box-shadow:0 4px 0 #c99a00}
+.btn.alt{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.btn.sm{font-size:15px;padding:6px 16px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<main id="main" aria-live="polite"></main>
+
+<style>
+.intro{max-width:720px;margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.intro .num{font-size:18px;font-weight:700;opacity:.8}
+.intro h2{margin:0;font-size:clamp(32px,6vw,50px);line-height:1.05}
+.intro p{margin:0;font-size:19px;max-width:52ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#1b1f3b;background:var(--c)}
+.tag{background:rgba(255,255,255,.15);border-radius:99px;padding:2px 14px;font-weight:700;font-size:15px}
+.top{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);font-size:22px;font-weight:800;flex:none}
+.bar{flex:1;height:16px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .25s}
+.cnt{font-weight:800;white-space:nowrap}
+.ask{text-align:center;font-size:22px;font-weight:700;margin-top:4px}
+.ask b{display:inline-grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--c);color:#1b1f3b;font-size:clamp(40px,8vw,64px);line-height:1;vertical-align:middle;margin-left:10px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.strip{display:flex;gap:8px;justify-content:center;align-items:flex-end;flex-wrap:wrap;min-height:84px}
+.nb{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
+.nb s{text-decoration:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#1b1f3b;font-weight:800;font-size:19px}
+.nb.done{opacity:.35}
+.nb.cur s{width:56px;height:56px;font-size:26px;outline:4px solid #fff}
+.nb small{font-size:15px;opacity:.9;min-height:1.4em}
+.fb{text-align:center;font-size:24px;font-weight:800;min-height:1.5em;margin:0;color:var(--sun)}
+.fb.bad{color:#ffb3a8}
+.lane{position:relative;flex:1;min-height:140px}
+.lane canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.count,.judge{position:absolute;left:0;right:0;text-align:center;font-weight:800;pointer-events:none}
+.count{top:30%;font-size:clamp(48px,10vw,90px);line-height:1}
+.judge{top:8px;font-size:28px;color:var(--sun)}
+.judge.pop{animation:pop .4s}
+@keyframes pop{from{transform:scale(1.5);opacity:.3}}
+.res{max-width:640px;margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.stars{font-size:clamp(56px,12vw,90px);letter-spacing:8px;line-height:1;color:var(--sun)}
+.stars span{color:rgba(255,255,255,.25)}
+.res h2{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05}
+.res p{margin:0;font-size:19px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.conf i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(600deg)}}
+.dlg{background:var(--card);color:var(--cink);border-radius:18px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+
+<style>
+#kbw{background:#16182e;padding:12px max(16px,3vw) max(14px,env(safe-area-inset-bottom,0px));border-top:6px solid #0b0d1c;box-shadow:inset 0 10px 18px rgba(0,0,0,.4)}
+#kb{position:relative;display:flex;height:clamp(140px,30vh,250px);max-width:1100px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.w{flex:1;position:relative;margin:0 1px;padding:0 0 10px;border:0;border-radius:0 0 12px 12px;background:linear-gradient(#ffffff 70%,#e9e9f0);box-shadow:inset 0 -6px 0 #cfd0dc,0 2px 0 #000;display:flex;align-items:flex-end;justify-content:center;touch-action:none;transition:background .12s}
+.b{position:absolute;top:0;height:60%;padding:0;border:0;border-radius:0 0 8px 8px;background:linear-gradient(#3a3b4a,#0f1018 85%);box-shadow:inset 0 -5px 0 #000,0 3px 4px rgba(0,0,0,.5);z-index:2;touch-action:none}
+.lbl{width:clamp(24px,4.4vw,40px);aspect-ratio:1;border-radius:50%;background:var(--c);color:#1b1f3b;display:grid;place-items:center;font-weight:800;font-size:clamp(14px,2.4vw,20px);pointer-events:none}
+.mid{position:absolute;top:8px;font-size:12px;font-weight:700;color:#6b6d85;pointer-events:none}
+.nolbl .lbl,.nolbl .mid{visibility:hidden}
+.w.dn{box-shadow:inset 0 -2px 0 #cfd0dc;background:#ececf3}
+.b.dn{box-shadow:inset 0 -2px 0 #000}
+.w.tgt{background:linear-gradient(#fff 10%,var(--c));animation:pulse 1s infinite}
+.b.tgt{background:var(--sun);animation:pulse 1s infinite}
+.w.good,.b.good{background:var(--mint)!important}
+.w.bad,.b.bad{background:var(--coral)!important;animation:shake .3s}
+@keyframes pulse{50%{filter:brightness(1.12) saturate(1.3)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+</style>
+<section id="kbw" aria-label="Keyboard"><div id="kb"></div></section>
+
+</div>
+
+<script>
+{
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const COL={C:'#ff4d4d',D:'#ff9f1c',E:'#ffd60a',F:'#3ecf5a',G:'#2ec4ff',A:'#9d84ff',B:'#ff6ec7'};
+const nm=m=>NAMES[((m%12)+12)%12];
+const col=m=>COL[nm(m)]||'#ffcf33';
+const parse=s=>s.trim().split(/\s+/).map(tok=>{const [n,b]=tok.split(':');const acc=n[1]==='#'?1:0;const oct=+(n.slice(1+acc)||4);return {m:12*(oct+1)+NAMES.indexOf(n[0])+acc,b:b?+b:1}});
+const syl=s=>s.split(/[\s-]+/).map(x=>x.replace(/_/g,' '));
+
+const SONG={
+  trap:'E D C:2 E D C:2 C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 E D C:2',
+  ode1:'E E F G G F E D C C D E E:1.5 D:.5 D:2',
+  kort:'C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2',
+  jacob:'C D E C C D E C E F G:2 E F G:2 G:.5 A:.5 G:.5 F:.5 E C G:.5 A:.5 G:.5 F:.5 E C C G3 C:2 C G3 C:2',
+  jingle:'E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 E D D E D:2 G:2 E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F F F E E E:.5 E:.5 G G F D C:4'
+};
+SONG.ode=SONG.ode1+' E E F G G F E D C C D E D:1.5 C:.5 C:2';
+const LYR={
+  kort:syl("Al-tijd is Kort-ja-kje ziek mid-de-weeks maar 's_zon-dags niet 's_Zon-dags gaat zij naar de kerk met haar boek-je vol met merk Al-tijd is Kort-ja-kje ziek mid-de-weeks maar 's_zon-dags niet"),
+  jacob:syl('Va-der Ja-cob va-der Ja-cob slaapt gij nog slaapt gij nog Al-le klok-ken lui-den al-le klok-ken lui-den bim bam bom bim bam bom')
+};
+
+const GROUPS=[
+  {t:'Lichtjes helpen',d:'De toets die je moet spelen licht op. Zo leer je waar alle noten wonen.',c:'#ffd60a',from:0,to:6},
+  {t:'Zelf zoeken',d:'Geen lichtjes meer: kijk naar de letter en zoek de toets zelf.',c:'#2ec4ff',from:6,to:11},
+  {t:'Op de maat',d:'Blokjes vallen naar beneden. Druk precies als ze de streep raken.',c:'#ff6ec7',from:11,to:14}
+];
+const L=[
+  {t:'Hallo C',pool:'C C5',n:8,hl:1,tip:'De C ligt net links van de twee zwarte toetsjes. Er zijn er twee op dit keyboard: zoek ze allebei!'},
+  {t:'C, D en E',pool:'C D E',n:10,hl:1,tip:'De D zit tussen de twee zwarte toetsjes in. De E komt er meteen achter.'},
+  {t:'Trapje af',song:'trap',hl:1,tip:'Je eerste liedje! Steeds een trapje naar beneden: E, D, C.'},
+  {t:'Vijf vingers',pool:'C D E F G',n:12,hl:1,tip:'Leg je rechterhand neer met je duim op de C. Elke vinger krijgt een eigen toets: duim C, wijsvinger D, middelvinger E, ringvinger F, pink G.'},
+  {t:'Ode aan de vreugde',song:'ode1',hl:1,tip:'Een beroemd stukje van Beethoven. Je vingers blijven gewoon op hun plek.'},
+  {t:'Altijd is Kortjakje ziek',song:'kort',hl:1,tip:'Nieuwe noot: de A, net rechts van de G. Je pink schuift even een stapje op.'},
+  {t:'Zonder lichtjes',pool:'C D E F G',n:12,tip:'De toetsen lichten niet meer op. Kijk naar de letter en zoek hem zelf. Twee keer mis? Dan helpt de toets je even.'},
+  {t:'Ode, helemaal',song:'ode',tip:'Nu het hele stukje, zonder lichtjes. Twee keer mis? Dan helpt de toets je even.'},
+  {t:'Kortjakje zelf',song:'kort',tip:'Ken je hem nog? Speel Kortjakje nu helemaal zelf.'},
+  {t:'Vader Jacob',song:'jacob',tip:'Aan het eind ga je naar de lage G. Die ligt links van de C.'},
+  {t:'Jingle Bells',song:'jingle',tip:'Een lang liedje met veel E\u2019s. Hou vol!'},
+  {t:'Op de maat: Trapje af',song:'trap',tempo:60,hl:1,tip:'Nu telt de tijd! De blokjes vallen naar beneden. Druk op de toets als een blokje de streep raakt.'},
+  {t:'Op de maat: Kortjakje',song:'kort',tempo:72,hl:1,tip:'Iets sneller en langer. Lange blokjes zijn lange noten.'},
+  {t:'Op de maat: Jingle Bells',song:'jingle',tempo:92,nolbl:1,tip:'De meesterles: sneller, zonder lichtjes en zonder letters op de toetsen.'}
+];
+
+/* ---------- opslag ---------- */
+let prog={s:{}};
+try{const x=JSON.parse(localStorage.getItem('pianopad-v1'));if(x&&x.s)prog=x}catch(e){}
+const save=()=>{try{localStorage.setItem('pianopad-v1',JSON.stringify(prog))}catch(e){}};
+const stars=i=>prog.s[i]|0;
+const open=i=>i===0||stars(i-1)>0;
+
+/* ---------- geluid ---------- */
+let ac=null;
+const AC=()=>{if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
+function tone(m,vol=.32,dur=1.8,when=0){
+  const c=AC();if(!c)return;
+  const t=c.currentTime+when,f=440*2**((m-69)/12);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0006,t+dur);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*9,12000),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.4,300),t+dur);
+  [['triangle',1,1],['sine',2,.3],['sine',3,.1],['sine',4.01,.04]].forEach(([ty,h,a])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(t+dur+.05)});
+  lp.connect(g);g.connect(c.destination);
+}
+function tick(hi){const c=AC();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.08)}
+const fanfare=()=>[60,64,67,72].forEach((m,k)=>tone(m,.25,1.2,k*.12));
+
+/* ---------- keyboard ---------- */
+const LO=55,HI=72,kb=document.getElementById('kb'),main=document.getElementById('main');
+const isB=m=>[1,3,6,8,10].includes(m%12);
+const whites=[],blacks=[];
+for(let m=LO;m<=HI;m++)(isB(m)?blacks:whites).push(m);
+const W=100/whites.length,BW=W*.62;
+kb.innerHTML=whites.map(m=>`<button type="button" class="w" data-m="${m}" style="--c:${col(m)}" aria-label="${nm(m)}">${m===60?'<span class="mid">midden</span>':''}<span class="lbl">${nm(m)}</span></button>`).join('')+
+  blacks.map(m=>{const i=whites.filter(w=>w<m).length;return `<button type="button" class="b" data-m="${m}" aria-label="${nm(m)}" style="left:${i*W-BW/2}%;width:${BW}%"></button>`}).join('');
+const key=m=>kb.querySelector(`[data-m="${m}"]`);
+const fold=m=>{while(m<LO)m+=12;while(m>HI)m-=12;return m};
+function flash(m,c,ms=320){const e=key(m);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
+const clearT=()=>kb.querySelectorAll('.tgt').forEach(e=>e.classList.remove('tgt'));
+const setT=m=>{const e=key(m);if(e)e.classList.add('tgt')};
+
+kb.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();down(+k.dataset.m,'tap')});
+kb.addEventListener('contextmenu',e=>e.preventDefault());
+const KEYMAP={a:55,w:56,s:57,e:58,d:59,f:60,t:61,g:62,y:63,h:64,j:65,i:66,k:67,o:68,l:69,p:70,';':71,"'":72};
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const m=KEYMAP[e.key.toLowerCase()];if(m){e.preventDefault();down(m,'key')}});
+
+/* ---------- midi ---------- */
+const mb=document.getElementById('midi');
+function bindMidi(acc){let names=[];acc.inputs.forEach(inp=>{inp.onmidimessage=ev=>{const [st,n,v]=ev.data;if((st&0xf0)===0x90&&v>0)down(n,'midi')};names.push(inp.name)});
+  if(names.length){mb.textContent='Gekoppeld: '+names[0];mb.classList.add('on')}else{mb.textContent='Geen keyboard gevonden';mb.classList.remove('on')}}
+mb.addEventListener('click',async()=>{AC();
+  if(!navigator.requestMIDIAccess){mb.textContent='Kan niet in deze browser (probeer Chrome of Edge)';return}
+  try{const acc=await navigator.requestMIDIAccess();bindMidi(acc);acc.onstatechange=()=>bindMidi(acc)}
+  catch(e){mb.textContent='Koppelen lukt hier niet';}
+});
+
+/* ---------- spelstatus ---------- */
+let P=null,demoTok=0,lastI=null;
+const stop=()=>{P=null;demoTok++;clearT()};
+const praise=()=>['Goed zo!','Top!','Ja!','Super!','Knap!','Prima!'][Math.random()*6|0];
+
+function down(raw,src){
+  const m=src==='midi'?fold(raw):raw;
+  tone(m);flash(m,'dn',160);
+  if(!P||P.done)return;
+  const ok=t=>raw===t||(src==='midi'&&((raw-t)%12+12)%12===0);
+  if(P.tempo)tHit(ok);else fHit(m,ok);
+}
+
+/* ---------- schermen ---------- */
+function total(){let s=0;for(const k in prog.s)s+=prog.s[k]|0;document.querySelector('#tot b').textContent=s}
+
+function home(){
+  stop();lastI=null;main.className='';kb.classList.remove('nolbl');total();
+  const nxt=L.findIndex((_,i)=>open(i)&&!stars(i));
+  main.innerHTML=GROUPS.map(g=>`<section class="grp"><h2>${g.t}</h2><p>${g.d}</p><div class="path">${
+    L.slice(g.from,g.to).map((l,k)=>{const i=g.from+k,s=stars(i),o=open(i);
+      return `<button type="button" class="les${i===nxt?' next':''}" data-i="${i}" style="--gc:${g.c}" ${o?'':'disabled'}><b>${i+1}</b><span>${l.t}</span><i>${o?'★'.repeat(s)+'☆'.repeat(3-s):'Op slot'}</i></button>`}).join('')
+  }</div></section>`).join('')+
+  `<div class="foot"><p>Je kunt altijd vrij spelen op de toetsen hieronder. Op een laptop werken ook de letters A tot en met \u2019 (zwarte toetsen: W, E, T, Y, I, O, P).</p><span id="rz"><button type="button" class="btn alt sm" id="reset">Voortgang wissen</button></span></div>`;
+  main.querySelectorAll('.les').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
+  document.getElementById('reset').onclick=()=>{
+    document.getElementById('rz').innerHTML=`<span class="dlg">Alle sterren wissen? <button type="button" class="btn sm" id="ry">Ja, wissen</button><button type="button" class="btn alt sm" id="rn" style="color:inherit">Nee</button></span>`;
+    document.getElementById('ry').onclick=()=>{prog={s:{}};save();home()};
+    document.getElementById('rn').onclick=home;
+  };
+  main.scrollTop=0;
+}
+
+function seqOf(l){
+  if(l.song){const s=parse(SONG[l.song]),ly=LYR[l.song];return s.map((x,k)=>({...x,ly:ly?ly[k]:''}))}
+  const pool=parse(l.pool),out=[];let prev=-1;
+  for(let k=0;k<l.n;k++){let m;do{m=pool[Math.random()*pool.length|0].m}while(pool.length>1&&m===prev);out.push({m,b:1,ly:''});prev=m}
+  return out;
+}
+
+function intro(i){
+  stop();lastI=i;main.className='';const l=L[i];
+  kb.classList.toggle('nolbl',!!l.nolbl);
+  const used=[...new Set(seqOf(l).map(x=>x.m))].sort((a,b)=>a-b);
+  const kind=l.tempo?'Op de maat':l.hl?'Met lichtjes':'Zelf zoeken';
+  main.innerHTML=`<div class="intro"><span class="num">Les ${i+1} van ${L.length}</span><h2>${l.t}</h2><span class="tag">${kind}</span><p>${l.tip}</p>
+    <div class="chips">${used.map(m=>`<span class="chip" style="--c:${col(m)}">${nm(m)}</span>`).join('')}</div>
+    <div class="row" style="justify-content:center"><button type="button" class="btn" id="go">Start!</button>${l.song?'<button type="button" class="btn alt" id="demo">Luister eerst</button>':''}<button type="button" class="btn alt" id="bk">Terug</button></div></div>`;
+  document.getElementById('go').onclick=()=>play(i);
+  document.getElementById('bk').onclick=home;
+  const d=document.getElementById('demo');
+  if(d)d.onclick=()=>{AC();demo(seqOf(l),l.tempo||100,d)};
+}
+
+function demo(seq,bpm,btn){
+  const tok=++demoTok,spb=60/bpm;let k=0;
+  btn.textContent='Luisteren…';
+  const step=()=>{if(tok!==demoTok)return;clearT();
+    if(k>=seq.length){btn.textContent='Luister eerst';return}
+    const n=seq[k++];tone(n.m);setT(n.m);setTimeout(()=>{if(tok===demoTok)clearT()},n.b*spb*800);setTimeout(step,n.b*spb*1000)};
+  step();
+}
+
+function play(i){
+  stop();AC();lastI=i;const l=L[i];
+  P={i0:i,L:l,seq:seqOf(l),i:0,mis:0,wh:0,fb:'',bad:false,done:false,tempo:!!l.tempo};
+  kb.classList.toggle('nolbl',!!l.nolbl);
+  if(P.tempo)startTempo();else renderF();
+}
+
+/* ---------- volgmodus ---------- */
+function renderF(){
+  const s=P.seq,i=P.i,cur=s[Math.min(i,s.length-1)];
+  const a=Math.max(0,i-2),b=Math.min(s.length,i+8);
+  main.className='';
+  main.innerHTML=`<div class="top"><button type="button" class="back" id="bk" aria-label="Terug">\u2190</button><div class="bar"><i style="width:${i/s.length*100}%"></i></div><span class="cnt">${Math.min(i,s.length)} / ${s.length}</span></div>
+    <div class="ask">Speel <b style="--c:${col(cur.m)}">${nm(cur.m)}</b></div>
+    <div class="strip">${s.slice(a,b).map((n,k)=>{const j=a+k;return `<span class="nb ${j<i?'done':j===i?'cur':''}"><s style="--c:${col(n.m)}">${nm(n.m)}</s><small>${n.ly||''}</small></span>`}).join('')}</div>
+    <p class="fb${P.bad?' bad':''}">${P.fb}</p>`;
+  document.getElementById('bk').onclick=()=>intro(P.i0);
+  clearT();
+  if(!P.done&&(P.L.hl||P.wh>=2))setT(cur.m);
+}
+function fHit(m,ok){
+  const t=P.seq[P.i].m;
+  if(ok(t)){flash(t,'good');P.i++;P.wh=0;P.bad=false;P.fb=P.i%3===0?praise():'';
+    if(P.i>=P.seq.length){P.done=true;clearT();renderF();setTimeout(()=>result(),550);return}
+  }else{P.mis++;P.wh++;P.bad=true;flash(m,'bad');P.fb=(P.wh>=2&&!P.L.hl)?'Kijk, deze toets is het!':'Oei, probeer nog eens'}
+  renderF();
+}
+
+/* ---------- maatmodus ---------- */
+let cv,g,cnt,jd;
+function startTempo(){
+  const spb=60/P.L.tempo;let b=4;
+  P.spb=spb;P.notes=P.seq.map(n=>{const o={m:n.m,t:b*spb,d:n.b*spb,st:0};b+=n.b;return o});
+  P.end=b*spb+1.2;P.hits=0;P.hlKey='';P.lastBeat=-1;
+  main.className='fix';
+  main.innerHTML=`<div class="top"><button type="button" class="back" id="bk" aria-label="Terug">\u2190</button><div class="bar"><i id="pb" style="width:0"></i></div><span class="cnt" id="sc">0 / ${P.notes.length}</span></div>
+    <div class="lane"><canvas id="cv"></canvas><div class="count" id="ct"></div><div class="judge" id="jd"></div></div>`;
+  document.getElementById('bk').onclick=()=>intro(P.i0);
+  cv=document.getElementById('cv');g=cv.getContext('2d');cnt=document.getElementById('ct');jd=document.getElementById('jd');
+  P.t0=performance.now()/1000+.4;
+  requestAnimationFrame(loop);
+}
+const now=()=>performance.now()/1000-P.t0;
+function judge(txt,bad){jd.textContent=txt;jd.style.color=bad?'#ffb3a8':'';jd.classList.remove('pop');void jd.offsetWidth;jd.classList.add('pop')}
+function tHit(ok){
+  const n=now();let best=null,bd=9;
+  for(const x of P.notes){if(x.st)continue;const d=Math.abs(n-x.t);if(d<.3&&d<bd&&ok(x.m)){best=x;bd=d}}
+  if(best){best.st=1;P.hits++;flash(best.m,'good');judge(bd<.12?'Top!':'Goed!')}
+}
+function loop(){
+  if(!P||!P.tempo||P.done||!cv||!cv.isConnected)return;
+  const n=now(),spb=P.spb;
+  const beat=Math.floor(n/spb);
+  if(beat>=0&&beat<4&&beat!==P.lastBeat){P.lastBeat=beat;tick(beat===3)}
+  cnt.textContent=n<0?'':n<4*spb?['3','2','1','Start!'][beat]:'';
+  let done=0;
+  for(const x of P.notes){if(!x.st&&n>x.t+.3){x.st=2;judge('Gemist',true)}if(x.st)done++}
+  document.getElementById('pb').style.width=done/P.notes.length*100+'%';
+  document.getElementById('sc').textContent=P.hits+' / '+P.notes.length;
+  if(P.L.hl){const ks=P.notes.filter(x=>!x.st&&Math.abs(n-x.t)<.25).map(x=>x.m).join();if(ks!==P.hlKey){P.hlKey=ks;clearT();ks&&ks.split(',').forEach(m=>setT(+m))}}
+  draw(n);
+  if(n>P.end){P.done=true;clearT();result();return}
+  requestAnimationFrame(loop);
+}
+function draw(n){
+  const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
+  const H=r.height,hy=H-6,sp=H/2.4;
+  g.fillStyle='rgba(255,255,255,.06)';
+  whites.forEach((m,k)=>{if(k%2)return;const kr=key(m).getBoundingClientRect();g.fillRect(kr.left-r.left,0,kr.width,H)});
+  for(const x of P.notes){
+    if(x.st===1)continue;
+    const yb=hy-(x.t-n)*sp,h=Math.max(18,x.d*sp-6),yt=yb-h;
+    if(yt>H||yb<-10)continue;
+    const kr=key(x.m).getBoundingClientRect(),bl=isB(x.m);
+    const xx=kr.left-r.left+(bl?0:3),w=kr.width-(bl?0:6);
+    g.fillStyle=x.st===2?'rgba(255,255,255,.25)':col(x.m);
+    g.beginPath();if(g.roundRect)g.roundRect(xx,yt,w,h,8);else g.rect(xx,yt,w,h);g.fill();
+    if(!P.L.nolbl&&x.st!==2&&w>22){g.fillStyle='#1b1f3b';g.font='800 '+Math.min(20,w*.45)+'px "Baloo 2",sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText(nm(x.m),xx+w/2,yb-3)}
+  }
+  g.fillStyle='#fff';g.globalAlpha=.85;g.fillRect(0,hy,r.width,4);g.globalAlpha=1;
+}
+
+/* ---------- uitslag ---------- */
+function result(){
+  const i=P.i0,l=P.L;let s,detail;
+  if(P.tempo){const acc=P.hits/P.notes.length;s=acc>=.9?3:acc>=.7?2:1;detail=`${P.hits} van de ${P.notes.length} noten precies op tijd.`}
+  else{s=P.mis<=1?3:P.mis<=4?2:1;detail=P.mis===0?'Zonder één foutje!':`${P.mis} ${P.mis===1?'foutje':'foutjes'}. ${s<3?'Nog een keer voor meer sterren?':''}`}
+  const first=!stars(i);prog.s[i]=Math.max(stars(i),s);save();total();
+  const last=i===L.length-1;
+  P.done=true;clearT();fanfare();
+  main.className='';
+  main.innerHTML=`<div class="res"><div class="stars" aria-label="${s} van 3 sterren">${'★'.repeat(s)}<span>${'★'.repeat(3-s)}</span></div>
+    <h2>${['','Gelukt!','Heel goed!','Fantastisch!'][s]}</h2><p>${detail}</p>
+    ${last?'<p>Je hebt het hele Pianopad gespeeld. Echte keyboardheld!</p>':first?'<p>De volgende les is open.</p>':''}
+    <div class="row" style="justify-content:center">${last?'':'<button type="button" class="btn" id="nx">Volgende les</button>'}<button type="button" class="btn alt" id="ag">Nog een keer</button><button type="button" class="btn alt" id="hm">Alle lessen</button></div></div>`;
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>intro(i+1);
+  document.getElementById('ag').onclick=()=>play(i);
+  document.getElementById('hm').onclick=home;
+  if(s===3&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const c=document.createElement('div');c.className='conf';
+    c.innerHTML=Array.from({length:44},()=>`<i style="left:${Math.random()*100}%;background:${Object.values(COL)[Math.random()*7|0]};animation-delay:${Math.random()*.6}s"></i>`).join('');
+    document.body.appendChild(c);setTimeout(()=>c.remove(),3500);
+  }
+}
+
+window.claude?.hot?.snapshot?.(()=>({li:lastI}));
+const start=d=>{d&&d.li!=null&&L[d.li]?intro(d.li):home()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
