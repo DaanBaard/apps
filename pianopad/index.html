@@ -151,7 +151,7 @@ const GROUPS=[
   {t:'Op de maat',d:'Blokjes vallen naar beneden. Druk precies als ze de streep raken.',c:'#ff6ec7',from:11,to:14}
 ];
 const L=[
-  {t:'Hallo C',pool:'C C5',n:8,hl:1,tip:'De C ligt net links van de twee zwarte toetsjes. Er zijn er twee op dit keyboard: zoek ze allebei!'},
+  {t:'Hallo C',pool:'C C5 C6',n:9,hl:1,tip:'De C ligt net links van de twee zwarte toetsjes. Er zijn er drie op dit keyboard: zoek ze allemaal!'},
   {t:'C, D en E',pool:'C D E',n:10,hl:1,tip:'De D zit tussen de twee zwarte toetsjes in. De E komt er meteen achter.'},
   {t:'Trapje af',song:'trap',hl:1,tip:'Je eerste liedje! Steeds een trapje naar beneden: E, D, C.'},
   {t:'Vijf vingers',pool:'C D E F G',n:12,hl:1,tip:'Leg je rechterhand neer met je duim op de C. Elke vinger krijgt een eigen toets: duim C, wijsvinger D, middelvinger E, ringvinger F, pink G.'},
@@ -189,15 +189,14 @@ function tick(hi){const c=AC();if(!c)return;const t=c.currentTime,o=c.createOsci
 const fanfare=()=>[60,64,67,72].forEach((m,k)=>tone(m,.25,1.2,k*.12));
 
 /* ---------- keyboard ---------- */
-const LO=60,HI=76,kb=document.getElementById('kb'),main=document.getElementById('main');
+const LO=60,HI=84,kb=document.getElementById('kb'),main=document.getElementById('main');
 const isB=m=>[1,3,6,8,10].includes(m%12);
 const whites=[],blacks=[];
 for(let m=LO;m<=HI;m++)(isB(m)?blacks:whites).push(m);
 const W=100/whites.length,BW=W*.62;
-kb.innerHTML=whites.map(m=>`<button type="button" class="w" data-m="${m}" style="--c:${col(m)}" aria-label="${nm(m)}">${m===60?'<span class="mid">midden</span>':''}<span class="lbl">${nm(m)}</span></button>`).join('')+
+kb.innerHTML=whites.map(m=>`<button type="button" class="w" data-m="${m}" style="--c:${col(m)}" aria-label="${nm(m)}"><span class="lbl">${nm(m)}</span></button>`).join('')+
   blacks.map(m=>{const i=whites.filter(w=>w<m).length;return `<button type="button" class="b" data-m="${m}" aria-label="${nm(m)}" style="left:${i*W-BW/2}%;width:${BW}%"></button>`}).join('');
 const key=m=>kb.querySelector(`[data-m="${m}"]`);
-const fold=m=>{while(m<LO)m+=12;while(m>HI)m-=12;return m};
 function flash(m,c,ms=320){const e=key(m);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['t'+c]);e['t'+c]=setTimeout(()=>e.classList.remove(c),ms)}
 const clearT=()=>kb.querySelectorAll('.tgt').forEach(e=>e.classList.remove('tgt'));
 const setT=m=>{const e=key(m);if(e)e.classList.add('tgt')};
@@ -209,12 +208,32 @@ addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)retur
 
 /* ---------- midi ---------- */
 const mb=document.getElementById('midi');
-function bindMidi(acc){let names=[];acc.inputs.forEach(inp=>{inp.onmidimessage=ev=>{const [st,n,v]=ev.data;if((st&0xf0)===0x90&&v>0)down(n,'midi')};names.push(inp.name)});
-  if(names.length){mb.textContent='Gekoppeld: '+names[0];mb.classList.add('on')}else{mb.textContent='Geen keyboard gevonden';mb.classList.remove('on')}}
+let mAcc=null,mBase=null,mCal=false,mName='';
+const SKIP=/mcu|hui|alv|din|thru/i;
+function calibrate(){mCal=true;mb.textContent='Druk nu op de meest linkse toets';mb.classList.remove('on');clearT();setT(LO)}
+function onMidi(ev){
+  const [st,n,v]=ev.data;
+  if((st&0xf0)!==0x90||!v)return;
+  if((st&0x0f)===9)return;            /* pads (kanaal 10) negeren */
+  if(mCal||mBase===null){mBase=n-(n%12);mCal=false;clearT();mb.textContent='Gekoppeld: '+mName;mb.classList.add('on');flash(LO,'good');tone(LO);return}
+  if(n<mBase)mBase-=12*Math.ceil((mBase-n)/12);          /* octaafknop omlaag */
+  if(n>mBase+24)mBase+=12*Math.ceil((n-mBase-24)/12);    /* octaafknop omhoog */
+  down(n-mBase+LO,'midi',v);
+}
+function bindMidi(){
+  const all=[...mAcc.inputs.values()];all.forEach(i=>i.onmidimessage=null);
+  let use=all.filter(i=>!SKIP.test(i.name));if(!use.length)use=all;
+  use.forEach(i=>i.onmidimessage=onMidi);
+  if(!use.length){mName='';mb.textContent='Geen keyboard gevonden';mb.classList.remove('on');return false}
+  mName=use[0].name;if(!mCal&&mBase!==null){mb.textContent='Gekoppeld: '+mName;mb.classList.add('on')}
+  return true;
+}
+mb.title='Klik om je keyboard (opnieuw) in te stellen';
 mb.addEventListener('click',async()=>{AC();
+  if(mAcc){if(bindMidi())calibrate();return}
   if(!navigator.requestMIDIAccess){mb.textContent='Kan niet in deze browser (probeer Chrome of Edge)';return}
-  try{const acc=await navigator.requestMIDIAccess();bindMidi(acc);acc.onstatechange=()=>bindMidi(acc)}
-  catch(e){mb.textContent='Koppelen lukt hier niet';}
+  try{mAcc=await navigator.requestMIDIAccess();mAcc.onstatechange=bindMidi;if(bindMidi())calibrate()}
+  catch(e){mAcc=null;mb.textContent='Koppelen lukt hier niet'}
 });
 
 /* ---------- spelstatus ---------- */
@@ -222,11 +241,11 @@ let P=null,demoTok=0,lastI=null;
 const stop=()=>{P=null;demoTok++;clearT()};
 const praise=()=>['Goed zo!','Top!','Ja!','Super!','Knap!','Prima!'][Math.random()*6|0];
 
-function down(raw,src){
-  const m=src==='midi'?fold(raw):raw;
-  tone(m);flash(m,'dn',160);
+function down(m,src,vel){
+  if(m<LO||m>HI)return;
+  tone(m,vel?.08+.3*vel/127:.32);flash(m,'dn',160);
   if(!P||P.done)return;
-  const ok=t=>raw===t||(src==='midi'&&((raw-t)%12+12)%12===0);
+  const ok=t=>m===t;
   if(P.tempo)tHit(ok);else fHit(m,ok);
 }
 
@@ -240,7 +259,7 @@ function home(){
     L.slice(g.from,g.to).map((l,k)=>{const i=g.from+k,s=stars(i),o=open(i);
       return `<button type="button" class="les${i===nxt?' next':''}" data-i="${i}" style="--gc:${g.c}" ${o?'':'disabled'}><b>${i+1}</b><span>${l.t}</span><i>${o?'★'.repeat(s)+'☆'.repeat(3-s):'Op slot'}</i></button>`}).join('')
   }</div></section>`).join('')+
-  `<div class="foot"><p>Je kunt altijd vrij spelen op de toetsen hieronder. Op een laptop werken ook de letters A tot en met ; (zwarte toetsen: W, E, T, Y, U, O, P).</p><span id="rz"><button type="button" class="btn alt sm" id="reset">Voortgang wissen</button></span></div>`;
+  `<div class="foot"><p>Je kunt altijd vrij spelen op de toetsen hieronder. Heb je een echt keyboard (bijvoorbeeld een Arturia MiniLab 3)? Klik bovenaan op koppelen en druk daarna op de meest linkse toets: dan klopt het scherm precies met je keyboard. Op een laptop werken ook de letters A tot en met ; (zwarte toetsen: W, E, T, Y, U, O, P).</p><span id="rz"><button type="button" class="btn alt sm" id="reset">Voortgang wissen</button></span></div>`;
   main.querySelectorAll('.les').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
   document.getElementById('reset').onclick=()=>{
     document.getElementById('rz').innerHTML=`<span class="dlg">Alle sterren wissen? <button type="button" class="btn sm" id="ry">Ja, wissen</button><button type="button" class="btn alt sm" id="rn" style="color:inherit">Nee</button></span>`;
