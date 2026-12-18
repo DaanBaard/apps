@@ -136,7 +136,7 @@ const SONG={
   trap:'E D C:2 E D C:2 C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 E D C:2',
   ode1:'E E F G G F E D C C D E E:1.5 D:.5 D:2',
   kort:'C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2',
-  jacob:'C D E C C D E C E F G:2 E F G:2 G:.5 A:.5 G:.5 F:.5 E C G:.5 A:.5 G:.5 F:.5 E C C G3 C:2 C G3 C:2',
+  jacob:'C D E C C D E C E F G:2 E F G:2 G:.5 A:.5 G:.5 F:.5 E C G:.5 A:.5 G:.5 F:.5 E C C5 G C5:2 C5 G C5:2',
   jingle:'E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 E D D E D:2 G:2 E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F F F E E E:.5 E:.5 G G F D C:4'
 };
 SONG.ode=SONG.ode1+' E E F G G F E D C C D E D:1.5 C:.5 C:2';
@@ -160,7 +160,7 @@ const L=[
   {t:'Zonder lichtjes',pool:'C D E F G',n:12,tip:'De toetsen lichten niet meer op. Kijk naar de letter en zoek hem zelf. Twee keer mis? Dan helpt de toets je even.'},
   {t:'Ode, helemaal',song:'ode',tip:'Nu het hele stukje, zonder lichtjes. Twee keer mis? Dan helpt de toets je even.'},
   {t:'Kortjakje zelf',song:'kort',tip:'Ken je hem nog? Speel Kortjakje nu helemaal zelf.'},
-  {t:'Vader Jacob',song:'jacob',tip:'Aan het eind ga je naar de lage G. Die ligt links van de C.'},
+  {t:'Vader Jacob',song:'jacob',tip:'Aan het eind spring je naar de hoge C en weer terug naar de G.'},
   {t:'Jingle Bells',song:'jingle',tip:'Een lang liedje met veel E\u2019s. Hou vol!'},
   {t:'Op de maat: Trapje af',song:'trap',tempo:60,hl:1,tip:'Nu telt de tijd! De blokjes vallen naar beneden. Druk op de toets als een blokje de streep raakt.'},
   {t:'Op de maat: Kortjakje',song:'kort',tempo:72,hl:1,tip:'Iets sneller en langer. Lange blokjes zijn lange noten.'},
@@ -189,7 +189,7 @@ function tick(hi){const c=AC();if(!c)return;const t=c.currentTime,o=c.createOsci
 const fanfare=()=>[60,64,67,72].forEach((m,k)=>tone(m,.25,1.2,k*.12));
 
 /* ---------- keyboard ---------- */
-const LO=55,HI=72,kb=document.getElementById('kb'),main=document.getElementById('main');
+const LO=60,HI=76,kb=document.getElementById('kb'),main=document.getElementById('main');
 const isB=m=>[1,3,6,8,10].includes(m%12);
 const whites=[],blacks=[];
 for(let m=LO;m<=HI;m++)(isB(m)?blacks:whites).push(m);
@@ -204,7 +204,7 @@ const setT=m=>{const e=key(m);if(e)e.classList.add('tgt')};
 
 kb.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();down(+k.dataset.m,'tap')});
 kb.addEventListener('contextmenu',e=>e.preventDefault());
-const KEYMAP={a:55,w:56,s:57,e:58,d:59,f:60,t:61,g:62,y:63,h:64,j:65,i:66,k:67,o:68,l:69,p:70,';':71,"'":72};
+const KEYMAP={a:60,w:61,s:62,e:63,d:64,f:65,t:66,g:67,y:68,h:69,u:70,j:71,k:72,o:73,l:74,p:75,';':76};
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const m=KEYMAP[e.key.toLowerCase()];if(m){e.preventDefault();down(m,'key')}});
 
 /* ---------- midi ---------- */
@@ -240,7 +240,7 @@ function home(){
     L.slice(g.from,g.to).map((l,k)=>{const i=g.from+k,s=stars(i),o=open(i);
       return `<button type="button" class="les${i===nxt?' next':''}" data-i="${i}" style="--gc:${g.c}" ${o?'':'disabled'}><b>${i+1}</b><span>${l.t}</span><i>${o?'★'.repeat(s)+'☆'.repeat(3-s):'Op slot'}</i></button>`}).join('')
   }</div></section>`).join('')+
-  `<div class="foot"><p>Je kunt altijd vrij spelen op de toetsen hieronder. Op een laptop werken ook de letters A tot en met \u2019 (zwarte toetsen: W, E, T, Y, I, O, P).</p><span id="rz"><button type="button" class="btn alt sm" id="reset">Voortgang wissen</button></span></div>`;
+  `<div class="foot"><p>Je kunt altijd vrij spelen op de toetsen hieronder. Op een laptop werken ook de letters A tot en met ; (zwarte toetsen: W, E, T, Y, U, O, P).</p><span id="rz"><button type="button" class="btn alt sm" id="reset">Voortgang wissen</button></span></div>`;
   main.querySelectorAll('.les').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
   document.getElementById('reset').onclick=()=>{
     document.getElementById('rz').innerHTML=`<span class="dlg">Alle sterren wissen? <button type="button" class="btn sm" id="ry">Ja, wissen</button><button type="button" class="btn alt sm" id="rn" style="color:inherit">Nee</button></span>`;
