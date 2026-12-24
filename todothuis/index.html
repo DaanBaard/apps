@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F5F5F5">
+<title>To-doThuis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="pin" class="gate" hidden>
+  <h1>To-doThuis</h1>
+  <p id="pin-label">Vul de pincode in</p>
+  <div id="dots" class="dots" role="img" aria-label="0 van 4 cijfers ingevuld"><i></i><i></i><i></i><i></i></div>
+  <p id="pin-error" class="error" role="alert"></p>
+  <div id="keys" class="keys"></div>
+</main>
+
+<main id="who" class="gate" hidden>
+  <h1>Wie ben je?</h1>
+  <p>Zo zien jullie van elkaar wie wat heeft gedaan.</p>
+  <div class="who-options">
+    <button data-person="1"><span class="avatar p1">D</span>Daan</button>
+    <button data-person="2"><span class="avatar p2">M</span>Mascha</button>
+  </div>
+  <p id="who-error" class="error" role="alert"></p>
+</main>
+
+<div id="app" class="app" hidden>
+  <header>
+    <h1>To-doThuis</h1>
+    <button id="me" class="me" aria-haspopup="dialog"></button>
+  </header>
+
+  <p id="status" class="status" role="status" hidden></p>
+
+  <section id="push" class="push" hidden>
+    <p id="push-text"></p>
+    <button id="push-on" class="primary">Meldingen aanzetten</button>
+  </section>
+
+  <div id="filter" class="segments" role="group" aria-label="Toon taken"></div>
+
+  <main class="lists">
+    <ul id="open"></ul>
+    <p id="empty" class="empty" hidden></p>
+    <section id="done-section" hidden>
+      <h2>Afgevinkt</h2>
+      <ul id="done"></ul>
+    </section>
+  </main>
+
+  <form id="add" autocomplete="off">
+    <div id="add-for" class="segments small" role="group" aria-label="Voor wie is de nieuwe taak"></div>
+    <div class="add-row">
+      <input id="add-title" maxlength="300" placeholder="Nieuwe taak" aria-label="Nieuwe taak" enterkeyhint="done">
+      <button class="primary">Voeg toe</button>
+    </div>
+  </form>
+</div>
+
+<dialog id="edit" aria-labelledby="edit-heading">
+  <form id="edit-form" method="dialog">
+    <h2 id="edit-heading">Taak wijzigen</h2>
+    <label for="edit-title">Taak</label>
+    <textarea id="edit-title" rows="2" maxlength="300"></textarea>
+    <span class="label">Voor wie</span>
+    <div id="edit-for" class="segments" role="group" aria-label="Voor wie"></div>
+    <p id="edit-meta" class="meta"></p>
+    <div class="actions">
+      <button type="button" id="edit-delete" class="danger">Verwijder</button>
+      <span class="grow"></span>
+      <button type="button" id="edit-cancel">Annuleer</button>
+      <button type="submit" class="primary">Bewaar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="account" aria-labelledby="account-heading">
+  <h2 id="account-heading"></h2>
+  <div class="menu">
+    <button id="switch"></button>
+    <button id="logout" class="danger">Afmelden op dit toestel</button>
+    <button id="account-close">Sluit</button>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

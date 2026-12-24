@@ -1,0 +1,97 @@
+:root {
+  --bg: #F5F5F5;
+  --surface: #FFFFFF;
+  --text: #242424;
+  --muted: #616161;
+  --line: #EDEDED;
+  --border: #8A8A8A;
+  --accent: #5B5FC7;
+  --accent-dark: #444791;
+  --accent-soft: #EBEBF8;
+  --p2: #0B7A6B;
+  --p2-soft: #DDF1ED;
+  --danger: #B4243E;
+  --shadow: 0 1px 2px rgba(0,0,0,.12), 0 0 2px rgba(0,0,0,.1);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); -webkit-tap-highlight-color: transparent; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; border-radius: 8px; min-height: 44px; padding: 0 14px; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+.grow { flex: 1; }
+.primary { white-space: nowrap; flex: none; background: var(--accent); color: #fff; font-weight: 600; }
+.primary:hover { background: var(--accent-dark); }
+.danger, .error { color: var(--danger); }
+
+/* Pincode en wie ben je */
+.gate { min-height: 100dvh; max-width: 340px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; text-align: center; }
+.gate h1 { font-size: 28px; }
+.gate p { color: var(--muted); }
+.gate .error { color: var(--danger); min-height: 2.6em; line-height: 1.3; }
+.dots { display: flex; gap: 18px; padding: 10px 0; }
+.dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+.dots i.on { background: var(--accent); }
+.keys { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
+.keys button { height: 76px; padding: 0; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); font-size: 26px; }
+.keys button:active { background: var(--accent-soft); }
+.keys button.back { background: none; box-shadow: none; font-size: 15px; }
+.who-options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 8px; }
+.who-options button { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 22px 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
+.who-options .avatar { width: 60px; height: 60px; font-size: 26px; }
+
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: 600; flex: none; }
+.p1 { background: var(--accent-soft); color: var(--accent-dark); }
+.p2 { background: var(--p2-soft); color: var(--p2); }
+
+/* Lijst */
+.app { max-width: 560px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: calc(12px + env(safe-area-inset-top)) 16px 0; }
+header { display: flex; align-items: center; justify-content: space-between; }
+header h1 { font-size: 24px; }
+.me { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-weight: 600; }
+.status { background: #FFF4CE; border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.push { background: var(--accent-soft); border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.push p { flex: 1 1 200px; font-size: 15px; line-height: 1.4; }
+
+.segments { display: flex; background: #E6E6EA; border-radius: 10px; padding: 3px; }
+.segments button { flex: 1; min-height: 40px; padding: 0 8px; font-size: 15px; color: #424242; }
+.segments button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-weight: 600; }
+
+.lists { flex: 1; padding-bottom: 20px; }
+ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+li { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); display: flex; align-items: stretch; }
+.check { flex: none; width: 52px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.check span { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.check svg { width: 14px; height: 14px; visibility: hidden; }
+.is-done .check span { background: var(--accent); border-color: var(--accent); }
+.is-done.by-2 .check span { background: var(--p2); border-color: var(--p2); }
+.is-done .check svg { visibility: visible; }
+.task { flex: 1; min-width: 0; text-align: left; display: flex; align-items: center; gap: 10px; padding: 11px 14px 11px 0; }
+.task > span:first-child { flex: 1; min-width: 0; }
+.title { display: block; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.is-done .title { color: var(--muted); text-decoration: line-through; }
+.meta { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.task .meta { display: block; margin-top: 2px; }
+.lists h2 { font-size: 16px; margin: 24px 0 10px; }
+.empty { color: var(--muted); text-align: center; padding: 36px 20px; line-height: 1.5; }
+
+#add { position: sticky; bottom: 0; margin: 0 -16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); box-shadow: 0 -1px 4px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 10px; }
+.add-row { display: flex; gap: 8px; }
+input, textarea { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 16px; background: var(--surface); }
+textarea { resize: vertical; }
+
+dialog { border: 0; border-radius: 16px; padding: 20px; width: min(440px, calc(100vw - 32px)); box-shadow: 0 12px 40px rgba(0,0,0,.25); color: inherit; }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog h2 { font-size: 20px; margin-bottom: 14px; }
+dialog form { display: flex; flex-direction: column; gap: 8px; }
+dialog form h2 { margin-bottom: 4px; }
+label, .label { font-size: 14px; color: #424242; }
+.label { margin-top: 6px; }
+.actions { display: flex; gap: 6px; margin-top: 10px; }
+.actions .danger { padding-left: 0; }
+.menu { display: flex; flex-direction: column; gap: 8px; }
+.menu button { background: var(--bg); }
